@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   EXPERIENCE_OPTIONS,
   HOT_THRESHOLD,
@@ -39,7 +39,7 @@ const BLANK_INPUT: QualificationInput = {
 
 const yesNo = (points: number) => ({ sim: { label: "Sim", points }, nao: { label: "Não", points: 0 } });
 
-export function App() {
+export function SimpleView({ toggle }: { toggle: ReactNode }) {
   const [leadName, setLeadName] = useState(DEMO_FORM.leadName);
   const [company, setCompany] = useState(DEMO_FORM.company);
   const [email, setEmail] = useState(DEMO_FORM.email);
@@ -92,13 +92,16 @@ export function App() {
 
   return (
     <div className="page">
-      <header className="hero">
-        <p className="eyebrow">Rotina de SDR · consultoria de importação</p>
-        <h1>Esse lead está quente, morno ou frio?</h1>
-        <p className="lead">
-          Responda cinco perguntas da primeira conversa. O qualificador soma os pontos, explica o motivo e sugere o
-          próximo passo: agendar reunião, nutrir ou não priorizar agora.
-        </p>
+      <header className="hero topline">
+        <div>
+          <p className="eyebrow">Rotina de SDR · consultoria de importação · modo simplificado</p>
+          <h1>Esse lead está quente, morno ou frio?</h1>
+          <p className="lead">
+            Responda cinco perguntas da primeira conversa. O qualificador soma os pontos, explica o motivo e sugere o
+            próximo passo: agendar reunião, nutrir ou não priorizar agora.
+          </p>
+        </div>
+        {toggle}
       </header>
 
       <div className="disclaimer" role="note">
