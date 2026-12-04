@@ -1,16 +1,26 @@
 # Qualificador de Leads — consultoria de importação
 
-Formulário de qualificação para a primeira conversa com um lead de **consultoria de importação** ou da **Imersão Canton Fair**. São cinco perguntas; o app soma os pontos, classifica o lead como **quente, morno ou frio**, explica o motivo e sugere o próximo passo do SDR.
+Formulário de qualificação para a primeira conversa com um lead de **consultoria de importação** ou da **Imersão Canton Fair**. O app classifica o lead como **quente, morno ou frio**, explica o motivo e sugere o próximo passo do SDR. Tem **dois modos**, escolhidos no alternador do topo (a escolha fica salva no navegador):
 
-![Tela do qualificador com o formulário à esquerda, o resultado à direita e a lista de qualificações salvas embaixo](docs/screenshot.png)
+- **Simplificado**: cinco perguntas e uma pontuação de 0 a 100, para a triagem rápida.
+- **Completo** (padrão): BANT completo, perguntas extras, radar por pilar, roteiro do que falta perguntar e histórico com filtros e exportação CSV.
 
-> ⚠️ **Critério didático.** Os pesos e as faixas foram definidos por mim, como exercício de estudo a partir da rotina de SDR. **Não é um método oficial** de qualificação (não é BANT nem GPCT) e não é o processo de nenhuma empresa. Todos os leads da demonstração são fictícios.
+![Modo completo: formulário por pilar BANT à esquerda e, à direita, a temperatura, o radar dos quatro pilares, a prontidão operacional, o próximo passo e o roteiro de perguntas](docs/screenshot.png)
+
+<details>
+<summary>Modo simplificado</summary>
+
+![Modo simplificado: cinco perguntas à esquerda, resultado com pontos por critério à direita e a lista de qualificações salvas embaixo](docs/screenshot-simplificado.png)
+
+</details>
+
+> ⚠️ **Critério didático.** Os pesos e as faixas foram definidos por mim, como exercício de estudo a partir da rotina de SDR. **Não é um método oficial** de qualificação e não é o processo de nenhuma empresa. O modo completo usa a estrutura conhecida do BANT (Budget, Authority, Need, Timeline), mas os pesos, as faixas e as travas são meus. Todos os leads da demonstração são fictícios.
 
 ## O problema
 
 Trabalho como SDR numa consultoria de importação. Depois da primeira conversa, a pergunta é sempre a mesma: **esse lead vale uma reunião agora?** Sem um critério escrito, a decisão muda conforme o dia e fica difícil explicar por que um lead foi para o consultor e outro não. Quis transformar as perguntas que eu já faço numa regra explícita, com pesos visíveis e testada.
 
-## Critérios (o coração do projeto)
+## Modo simplificado: critérios
 
 | Critério | Resposta | Pontos |
 | --- | --- | --- |
@@ -27,7 +37,39 @@ Trabalho como SDR numa consultoria de importação. Depois da primeira conversa,
 
 Os mesmos critérios estão documentados no topo de [`src/lib/qualify.ts`](src/lib/qualify.ts).
 
-## Funcionalidades
+## Modo completo: BANT com pesos explicados
+
+Cada pilar vale **25 pontos** (total 100). Um pilar conta como **batido** com 60% (15 pontos).
+
+| Pilar | Pergunta | Respostas e pontos |
+| --- | --- | --- |
+| **B**udget | Ticket estimado do primeiro lote | não sabe 2 · até US$ 10 mil 4 · 10–50 mil 8 · 50–150 mil 12 · acima de 150 mil 14 |
+| | Tem verba separada? | sim 8 · em parte 4 · não 0 |
+| | Já estimou o custo total (frete + tributos)? | sim 3 · não 0 |
+| **A**uthority | Papel de quem está falando | dono/sócio que decide 15 · gerente que influencia 8 · pesquisando para alguém 3 |
+| | Outros decisores | decide sozinho 10 · sócio participa da conversa 7 · precisa convencer quem não participa 2 |
+| **N**eed | Interesse principal | consultoria 10 · Imersão Canton Fair 8 · ainda pesquisando 2 |
+| | Produto e NCM | produto e NCM definidos 8 · produto definido, sem NCM 5 · ainda escolhendo 1 |
+| | Volume esperado | contêiner cheio 7 · carga fracionada 5 · amostras/lote pequeno 2 |
+| **T**imeline | Prazo para começar | até 30 dias 15 · 1 a 3 meses 10 · mais de 3 meses 4 · sem prazo 0 |
+| | Tem um gatilho com data (feira, estação, fim de estoque)? | sim 10 · não 0 |
+
+- Faixas iguais às do simplificado: **quente ≥ 70**, **morno ≥ 40**, frio abaixo disso.
+- **Travas** (lead fica no máximo morno): Authority abaixo de 8 pontos (ainda não falei com quem decide) ou **sem prazo**.
+- **Prontidão operacional** (0 a 100, **fora** da nota BANT): experiência com importação, CNPJ, habilitação no Siscomex (o "Radar": ilimitada, limitada, em andamento ou não tem) e contato com fornecedor. Ela não muda a temperatura, mas entra no próximo passo e no roteiro, porque um lead quente sem habilitação precisa ouvir isso na reunião.
+- **Canal de origem** e **objeções** (achou caro, quer fazer sozinho, medo da burocracia, medo do câmbio, sem caixa agora, precisa falar com o sócio, não é o momento) não pontuam: alimentam o roteiro e os filtros do histórico. Cada objeção vem com uma sugestão de como tratar.
+
+O que o modo completo mostra:
+
+- Formulário dividido por pilar, com os pontos de cada resposta à vista
+- Resultado em tempo real: temperatura, nota, **radar dos quatro pilares** e barras por pilar com a linha dos 60%
+- Travas aplicadas, prontidão operacional e o que falta nela
+- **Roteiro para a próxima conversa**: as perguntas que faltam, agrupadas pelo pilar mais fraco, mais o tratamento das objeções levantadas
+- Bloco "Como os pesos funcionam", aberto na tela
+- **Histórico** com filtros por temperatura, canal, interesse, pilar que faltou e busca sem acento; resumo por canal; **exportação CSV** (separador `;`, abre direto no Excel em português)
+- Histórico salvo separado do modo simplificado (`localStorage`), com leads fictícios na primeira visita
+
+## Funcionalidades do modo simplificado
 
 - Perguntas em "pílulas" que mostram quantos pontos cada resposta vale
 - Resultado em tempo real: temperatura, pontuação de 0 a 100, régua das faixas e pontos por critério
@@ -57,10 +99,17 @@ npm run build      # checagem de tipos + build de produção em dist/
 ## Estrutura
 
 ```
-src/lib/qualify.ts        critérios, pesos, faixas, trava e próximo passo
-src/lib/savedList.ts      lista salva: adicionar, remover, filtrar, ordenar e ler do localStorage com segurança
-src/components/           grupo de opções do formulário
-src/demo.ts               leads fictícios da primeira visita
+src/App.tsx               escolhe o modo (simplificado ou completo) e guarda a escolha
+src/SimpleView.tsx        tela do modo simplificado
+src/FullView.tsx          tela do modo completo
+src/lib/qualify.ts        modo simplificado: critérios, pesos, faixas, trava e próximo passo
+src/lib/savedList.ts      lista salva do modo simplificado
+src/lib/bant.ts           modo completo: pilares BANT, travas, prontidão, objeções, roteiro e pontos do radar
+src/lib/history.ts        histórico do modo completo: filtros, resumo por canal, CSV e leitura segura
+src/lib/mode.ts           modo de visualização e leitura segura do valor salvo
+src/lib/csv.ts            geração de CSV (escape, separador, BOM)
+src/components/           grupo de opções, radar em SVG, alternador de modo
+src/demo.ts, demoFull.ts  leads fictícios da primeira visita
 test/                     testes unitários
 ```
 
@@ -73,7 +122,7 @@ test/                     testes unitários
 
 ## Testes
 
-23 testes unitários cobrem: pontuação máxima de 100, casos quente/morno/frio calculados à mão, a trava do "sem prazo", próximo passo específico da Canton Fair, limites das faixas e as operações da lista salva (inclusive JSON corrompido).
+49 testes unitários. No modo simplificado (23): pontuação máxima de 100, casos quente/morno/frio calculados à mão, a trava do "sem prazo", próximo passo específico da Canton Fair, limites das faixas e as operações da lista salva (inclusive JSON corrompido). No modo completo (19): soma de 25 por pilar, pilar batido com 60%, as duas travas, prontidão fora da nota, roteiro pelo pilar mais fraco, objeções, pontos do radar, filtros do histórico (inclusive busca sem acento), resumo por canal e CSV. Mais 7 do alternador de modo e do gerador de CSV.
 
 ## O que aprendi
 
@@ -84,7 +133,6 @@ test/                     testes unitários
 ## Próximos passos
 
 - [ ] Permitir editar os pesos na tela e comparar o resultado
-- [ ] Exportar a lista em CSV para subir no CRM
 - [ ] Testes de componente com Testing Library
 - [ ] Integrar com a [central-de-leads](../central-de-leads) para levar o lead qualificado direto ao pipeline
 
@@ -92,7 +140,7 @@ test/                     testes unitários
 
 ## English summary
 
-**Qualificador de Leads** is a lead-qualification form for an import-consulting SDR. Five questions (import experience, company tax ID, interest in consulting or the Canton Fair immersion trip, start window, supplier contact) produce a 0–100 score, a hot/warm/cold label, the reason and a suggested next step (book a meeting, nurture, deprioritize). Leads with no timeline are capped at "warm". The scoring is a **didactic rule I designed while studying**, not an official method. Qualifications can be saved in localStorage for later review. Built with React + TypeScript (Vite); the rules are pure TypeScript covered by 23 Vitest tests.
+**Qualificador de Leads** is a lead-qualification form for an import-consulting SDR with two views. The **full view** (default) runs a complete BANT (25 points per pillar), extra questions (product/HS code, volume, ticket, customs registration, channel, objections), a radar chart, a question script for what is still missing and a filterable history with CSV export. The **simple view** has five questions (import experience, company tax ID, interest in consulting or the Canton Fair immersion trip, start window, supplier contact) produce a 0–100 score, a hot/warm/cold label, the reason and a suggested next step (book a meeting, nurture, deprioritize). Leads with no timeline are capped at "warm". The scoring is a **didactic rule I designed while studying**, not an official method. Qualifications can be saved in localStorage for later review. Built with React + TypeScript (Vite); the rules are pure TypeScript covered by 49 Vitest tests.
 
 ## Licença
 
