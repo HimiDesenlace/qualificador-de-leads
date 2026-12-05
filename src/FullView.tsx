@@ -204,7 +204,7 @@ export function FullView({ toggle }: { toggle: ReactNode }) {
           </div>
           <div className="next">
             <span>Próximo passo sugerido</span>
-            <h4>{r.nextStep.title}</h4>
+            <h3>{r.nextStep.title}</h3>
             <p>{r.nextStep.description}</p>
             <SendToCadence nome={leadName} empresa={company} interesse={INTEREST_FULL[input.interest].label} temperatura={r.temperature} pontuacao={r.total} />
           </div>

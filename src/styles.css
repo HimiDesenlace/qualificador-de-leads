@@ -1,11 +1,11 @@
 :root {
   --primary: #2f5bea;
   --primary-soft: color-mix(in srgb, var(--primary) 13%, var(--surface));
-  --hot: #dc4b2f;
+  --hot: #b9381f;
   --hot-soft: color-mix(in srgb, var(--hot) 13%, var(--surface));
   --warm: #d98a12;
   --warm-soft: color-mix(in srgb, var(--warm) 13%, var(--surface));
-  --cold: #3d7bbf;
+  --cold: #346aa4;
   --cold-soft: color-mix(in srgb, var(--cold) 13%, var(--surface));
 }
 * { box-sizing: border-box; }
@@ -84,7 +84,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pts-bar i { display: block; height: 100%; background: var(--primary); }
 .next { margin-top: 14px; padding: 14px 16px; border-radius: 12px; border: 1px dashed var(--primary); background: var(--primary-soft); }
 .next span { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--primary); font-weight: 700; }
-.next h4 { margin: 4px 0 4px; font-size: 17px; }
+.next h3 { margin: 4px 0 4px; font-size: 17px; }
 .next p { margin: 0; font-size: 14px; line-height: 1.45; }
 
 .saved { margin-top: 20px; }

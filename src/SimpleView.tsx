@@ -189,7 +189,7 @@ export function SimpleView({ toggle }: { toggle: ReactNode }) {
 
           <div className="next">
             <span>Próximo passo sugerido</span>
-            <h4>{result.nextStep.title}</h4>
+            <h3>{result.nextStep.title}</h3>
             <p>{result.nextStep.description}</p>
             <SendToCadence nome={leadName} empresa={company} interesse={INTEREST_OPTIONS[input.interest].label} temperatura={result.temperature} pontuacao={result.score} />
           </div>
