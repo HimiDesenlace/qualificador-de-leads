@@ -1,5 +1,12 @@
 # Qualificador de Leads — consultoria de importação
 
+<!-- badges:inicio -->
+[![CI](https://github.com/HimiDesenlace/qualificador-de-leads/actions/workflows/ci.yml/badge.svg)](https://github.com/HimiDesenlace/qualificador-de-leads/actions/workflows/ci.yml)
+![Cobertura de linhas da lógica: 95%](https://img.shields.io/badge/cobertura-95%25-brightgreen)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+[![Testar online](https://img.shields.io/badge/testar-online-2f5bea)](https://himidesenlace.github.io/qualificador-de-leads/)
+<!-- badges:fim -->
+
 Formulário de qualificação para a primeira conversa com um lead de **consultoria de importação** ou da **Imersão Canton Fair**. O app classifica o lead como **quente, morno ou frio**, explica o motivo e sugere o próximo passo do SDR. Tem **dois modos**, escolhidos no alternador do topo (a escolha fica salva no navegador):
 
 - **Simplificado**: cinco perguntas e uma pontuação de 0 a 100, para a triagem rápida.
@@ -94,6 +101,34 @@ O que o modo completo mostra:
 - Backup e restauração do histórico em JSON (o arquivo é validado antes de substituir qualquer coisa)
 - Atalhos **S** salva a qualificação e **/** vai para a busca do histórico
 
+
+<!-- qualidade:inicio -->
+## Demonstração
+
+**[▶ Testar online](https://himidesenlace.github.io/qualificador-de-leads/)** · funciona no celular e pode ser instalado como app.
+
+![Qualificando um lead no modo simplificado e salvando na lista](docs/demo.gif)
+
+## Integração com os outros apps
+
+**Enviar para cadência** abre a [cadência de prospecção](https://himidesenlace.github.io/cadencia-de-prospeccao/) com nome, empresa, interesse, temperatura e pontuação no link (`#importar=`, envelope versionado e validado). Lá, o lead quente vai para a cadência inbound, o morno para outbound e o frio para reativação, sempre depois de confirmar. Nenhum dado de contato vai no link.
+
+## Novidades técnicas
+
+- **Instalável (PWA)**: no celular ou no Chrome, "Instalar app"/"Adicionar à tela inicial". Depois da primeira visita funciona offline (service worker gerado pelo `vite-plugin-pwa`).
+
+## Qualidade
+
+| Verificação | Resultado |
+| --- | --- |
+| Testes de unidade (Vitest) | 47 passando · cobertura de linhas da lógica: 95% (mínimo exigido no CI: 85%) |
+| Testes E2E (Playwright, build de produção) | 4 no desktop + 1 no celular (Pixel 7): qualificação de um lead quente salva e mantida após recarregar, envio para a cadência com o envelope conferido, modo completo e atalhos de teclado |
+| Lighthouse (desktop, exigido no CI) | Performance 100 · Acessibilidade 100 · Boas práticas 100 · SEO 100 |
+| Lighthouse (celular, medido localmente) | Performance 100 · Acessibilidade 100 · Boas práticas 100 · SEO 100 |
+
+Pontuações medidas em 05/12/2026 no build de produção. O workflow de CI roda checagem de tipos, testes com cobertura, build, E2E e o Lighthouse CI (falha se performance < 90 ou acessibilidade < 95) e guarda os relatórios como artefato. O deploy no GitHub Pages é feito pelo GitHub Actions. As decisões de arquitetura estão em [docs/adr](docs/adr/README.md).
+<!-- qualidade:fim -->
+
 ## Stack
 
 - React 19 + TypeScript, Vite
@@ -103,12 +138,23 @@ O que o modo completo mostra:
 
 ## Como rodar
 
+> **Kit de interface:** este app usa o pacote [`kit-ui-portfolio`](https://github.com/HimiDesenlace/kit-ui-portfolio) por `file:../kit-ui-portfolio`. Clone os dois lado a lado antes do `npm install`:
+>
+> ```bash
+> git clone https://github.com/HimiDesenlace/kit-ui-portfolio.git
+> git clone https://github.com/HimiDesenlace/qualificador-de-leads.git
+> cd kit-ui-portfolio && npm install && cd ../qualificador-de-leads && npm install
+> ```
+>
+> Alternativa sem clonar o kit: `"kit-ui-portfolio": "github:HimiDesenlace/kit-ui-portfolio#v1.0.0"` no `package.json` (o kit tem um script que faz a troca). A escolha está em [docs/adr](docs/adr).
+
 Requisito: Node.js 22.12 ou superior.
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
 npm test           # testes unitários
+npm run build && npm run e2e   # testes E2E (Playwright) no build de produção
 npm run typecheck  # checagem de tipos
 npm run build      # checagem de tipos + build de produção em dist/
 ```
@@ -149,6 +195,7 @@ test/                     testes unitários
 
 ## Próximos passos
 
+- [ ] Opcional: salvar os dados numa conta (Supabase com login), para usar em mais de um aparelho. Hoje tudo fica no navegador, de propósito.
 - [ ] Permitir editar os pesos na tela e comparar o resultado
 - [ ] Testes de componente com Testing Library
 - [ ] Integrar com a [central-de-leads](../central-de-leads) para levar o lead qualificado direto ao pipeline
