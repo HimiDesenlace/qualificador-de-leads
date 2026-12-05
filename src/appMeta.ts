@@ -1,6 +1,5 @@
 /** Dicas de primeiro uso e atalhos específicos das telas. */
-import type { TourStep } from "./ui/tour.ts";
-import type { ShortcutHelp } from "./ui/ShortcutsDialog.tsx";
+import { type TourStep, type ShortcutHelp } from "kit-ui-portfolio";
 
 export const TOUR_STEPS: TourStep[] = [
   { target: ".mode-toggle", title: "Dois modos", body: "Simplificado: cinco perguntas para a triagem rápida. Completo: BANT com radar, travas, prontidão e roteiro. A escolha fica salva." },

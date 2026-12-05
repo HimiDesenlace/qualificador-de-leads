@@ -24,8 +24,7 @@ import {
 } from "./lib/savedList.ts";
 import { DEMO_FORM, DEMO_LIST } from "./demo.ts";
 import { ChoiceGroup } from "./components/ChoiceGroup.tsx";
-import { useToast } from "./ui/toast.tsx";
-import { useShortcuts } from "./ui/useShortcuts.ts";
+import { useToast, useShortcuts } from "kit-ui-portfolio";
 
 function loadList(): SavedQualification[] {
   return parseSaved(localStorage.getItem(STORAGE_KEY)) ?? DEMO_LIST;

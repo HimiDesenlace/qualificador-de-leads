@@ -10,9 +10,7 @@ import { downloadText } from "./lib/download.ts";
 import { ChoiceGroup } from "./components/ChoiceGroup.tsx";
 import { Radar } from "./components/Radar.tsx";
 import { DEMO_FULL_FORM, DEMO_HISTORY } from "./demoFull.ts";
-import { BackupButtons } from "./ui/BackupButtons.tsx";
-import { useToast } from "./ui/toast.tsx";
-import { useShortcuts } from "./ui/useShortcuts.ts";
+import { BackupButtons, useToast, useShortcuts } from "kit-ui-portfolio";
 
 const PILLARS: Pillar[] = ["budget", "authority", "need", "timeline"];
 const yesNo = (points: number) => ({ sim: { label: "Sim", points }, nao: { label: "Não", points: 0 } });
