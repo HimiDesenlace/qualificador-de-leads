@@ -14,6 +14,13 @@ Formulário de qualificação para a primeira conversa com um lead de **consulto
 
 </details>
 
+<details>
+<summary>Tema escuro</summary>
+
+![Modo completo no tema escuro](docs/screenshot-escuro.png)
+
+</details>
+
 > ⚠️ **Critério didático.** Os pesos e as faixas foram definidos por mim, como exercício de estudo a partir da rotina de SDR. **Não é um método oficial** de qualificação e não é o processo de nenhuma empresa. O modo completo usa a estrutura conhecida do BANT (Budget, Authority, Need, Timeline), mas os pesos, as faixas e as travas são meus. Todos os leads da demonstração são fictícios.
 
 ## O problema
@@ -77,6 +84,16 @@ O que o modo completo mostra:
 - Lista de qualificações salvas no navegador (localStorage), com filtro por temperatura, ordem de revisão (quentes primeiro) e botões para revisar ou remover
 - Na primeira visita, a lista vem com leads fictícios ("Lead Exemplo A, B…") para demonstrar
 
+## Interface e acessibilidade
+
+- Mesma barra e identidade visual dos outros apps do portfólio: tokens de cor, tipografia, espaçamento e sombras compartilhados, com a cor de destaque de cada app
+- Tema claro/escuro no botão da barra (atalho **T**), salvo no navegador e respeitando o tema do sistema na primeira visita
+- Atalhos de teclado (lista completa no botão **?**): **M** alterna Simplificado/Completo, **T** troca o tema
+- Dicas de primeiro uso (tour curto que aparece só na primeira visita e pode ser revisto na ajuda)
+- Avisos (toasts) ao salvar, copiar e exportar, anunciados para leitores de tela; foco visível, rótulos nos campos, link "pular para o conteúdo" e animações desligadas com *prefers-reduced-motion*
+- Backup e restauração do histórico em JSON (o arquivo é validado antes de substituir qualquer coisa)
+- Atalhos **S** salva a qualificação e **/** vai para a busca do histórico
+
 ## Stack
 
 - React 19 + TypeScript, Vite
@@ -122,7 +139,7 @@ test/                     testes unitários
 
 ## Testes
 
-49 testes unitários. No modo simplificado (23): pontuação máxima de 100, casos quente/morno/frio calculados à mão, a trava do "sem prazo", próximo passo específico da Canton Fair, limites das faixas e as operações da lista salva (inclusive JSON corrompido). No modo completo (19): soma de 25 por pilar, pilar batido com 60%, as duas travas, prontidão fora da nota, roteiro pelo pilar mais fraco, objeções, pontos do radar, filtros do histórico (inclusive busca sem acento), resumo por canal e CSV. Mais 7 do alternador de modo e do gerador de CSV.
+59 testes unitários. No modo simplificado (23): pontuação máxima de 100, casos quente/morno/frio calculados à mão, a trava do "sem prazo", próximo passo específico da Canton Fair, limites das faixas e as operações da lista salva (inclusive JSON corrompido). No modo completo (19): soma de 25 por pilar, pilar batido com 60%, as duas travas, prontidão fora da nota, roteiro pelo pilar mais fraco, objeções, pontos do radar, filtros do histórico (inclusive busca sem acento), resumo por canal e CSV. Mais 7 do alternador de modo e do gerador de CSV. Mais 10 do kit de interface (tema, atalhos, tour e backup JSON).
 
 ## O que aprendi
 
@@ -140,7 +157,7 @@ test/                     testes unitários
 
 ## English summary
 
-**Qualificador de Leads** is a lead-qualification form for an import-consulting SDR with two views. The **full view** (default) runs a complete BANT (25 points per pillar), extra questions (product/HS code, volume, ticket, customs registration, channel, objections), a radar chart, a question script for what is still missing and a filterable history with CSV export. The **simple view** has five questions (import experience, company tax ID, interest in consulting or the Canton Fair immersion trip, start window, supplier contact) produce a 0–100 score, a hot/warm/cold label, the reason and a suggested next step (book a meeting, nurture, deprioritize). Leads with no timeline are capped at "warm". The scoring is a **didactic rule I designed while studying**, not an official method. Qualifications can be saved in localStorage for later review. Built with React + TypeScript (Vite); the rules are pure TypeScript covered by 49 Vitest tests.
+**Qualificador de Leads** is a lead-qualification form for an import-consulting SDR with two views. The **full view** (default) runs a complete BANT (25 points per pillar), extra questions (product/HS code, volume, ticket, customs registration, channel, objections), a radar chart, a question script for what is still missing and a filterable history with CSV export. The **simple view** has five questions (import experience, company tax ID, interest in consulting or the Canton Fair immersion trip, start window, supplier contact) produce a 0–100 score, a hot/warm/cold label, the reason and a suggested next step (book a meeting, nurture, deprioritize). Leads with no timeline are capped at "warm". The scoring is a **didactic rule I designed while studying**, not an official method. Qualifications can be saved in localStorage for later review. Built with React + TypeScript (Vite); the rules are pure TypeScript covered by 59 Vitest tests. Both modes share the portfolio's design tokens and app bar, with a light/dark theme, keyboard shortcuts, a first-use tour, toasts and a validated JSON backup of the history.
 
 ## Licença
 
