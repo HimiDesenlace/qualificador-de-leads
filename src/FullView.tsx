@@ -11,6 +11,7 @@ import { ChoiceGroup } from "./components/ChoiceGroup.tsx";
 import { Radar } from "./components/Radar.tsx";
 import { DEMO_FULL_FORM, DEMO_HISTORY } from "./demoFull.ts";
 import { BackupButtons, useToast, useShortcuts } from "kit-ui-portfolio";
+import { SendToCadence } from "./components/SendToCadence.tsx";
 
 const PILLARS: Pillar[] = ["budget", "authority", "need", "timeline"];
 const yesNo = (points: number) => ({ sim: { label: "Sim", points }, nao: { label: "Não", points: 0 } });
@@ -205,6 +206,7 @@ export function FullView({ toggle }: { toggle: ReactNode }) {
             <span>Próximo passo sugerido</span>
             <h4>{r.nextStep.title}</h4>
             <p>{r.nextStep.description}</p>
+            <SendToCadence nome={leadName} empresa={company} interesse={INTEREST_FULL[input.interest].label} temperatura={r.temperature} pontuacao={r.total} />
           </div>
           <div className="script">
             <h3>Roteiro para a próxima conversa</h3>

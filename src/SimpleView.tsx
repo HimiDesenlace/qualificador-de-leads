@@ -25,6 +25,7 @@ import {
 import { DEMO_FORM, DEMO_LIST } from "./demo.ts";
 import { ChoiceGroup } from "./components/ChoiceGroup.tsx";
 import { useToast, useShortcuts } from "kit-ui-portfolio";
+import { SendToCadence } from "./components/SendToCadence.tsx";
 
 function loadList(): SavedQualification[] {
   return parseSaved(localStorage.getItem(STORAGE_KEY)) ?? DEMO_LIST;
@@ -190,6 +191,7 @@ export function SimpleView({ toggle }: { toggle: ReactNode }) {
             <span>Próximo passo sugerido</span>
             <h4>{result.nextStep.title}</h4>
             <p>{result.nextStep.description}</p>
+            <SendToCadence nome={leadName} empresa={company} interesse={INTEREST_OPTIONS[input.interest].label} temperatura={result.temperature} pontuacao={result.score} />
           </div>
         </section>
       </main>

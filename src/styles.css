@@ -157,3 +157,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   --warm:#f5b545;
   --cold:#7cb4f0;
 }
+
+/* Enviar o lead para a Cadência de Prospecção */
+.send-cadence { margin-top: 10px; display: inline-flex; text-decoration: none; }
+.send-cadence:disabled { opacity: .55; cursor: not-allowed; }
