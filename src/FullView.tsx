@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   CHANNEL_LABEL, EXPERIENCE_READY, INTEREST_FULL, OBJECTIONS, OTHER_DECIDERS, PILLAR_LABEL, PILLAR_MAX, PRODUCT, RADAR,
   RESERVED, ROLE, START_FULL, TICKET, VOLUME, KNOWS_COST_POINTS, TRIGGER_POINTS, CNPJ_READY_POINTS, SUPPLIER_READY_POINTS,
@@ -10,6 +10,9 @@ import { downloadText } from "./lib/download.ts";
 import { ChoiceGroup } from "./components/ChoiceGroup.tsx";
 import { Radar } from "./components/Radar.tsx";
 import { DEMO_FULL_FORM, DEMO_HISTORY } from "./demoFull.ts";
+import { BackupButtons } from "./ui/BackupButtons.tsx";
+import { useToast } from "./ui/toast.tsx";
+import { useShortcuts } from "./ui/useShortcuts.ts";
 
 const PILLARS: Pillar[] = ["budget", "authority", "need", "timeline"];
 const yesNo = (points: number) => ({ sim: { label: "Sim", points }, nao: { label: "Não", points: 0 } });
@@ -58,6 +61,12 @@ export function FullView({ toggle }: { toggle: ReactNode }) {
   const [filter, setFilter] = useState<HistoryFilter>(EMPTY_FILTER);
 
   useEffect(() => localStorage.setItem(HISTORY_KEY, JSON.stringify(history)), [history]);
+  const notify = useToast();
+  const searchRef = useRef<HTMLInputElement>(null);
+  useShortcuts([
+    { key: "s", label: "Salvar", run: () => save() },
+    { key: "/", label: "Buscar", run: () => searchRef.current?.focus() },
+  ]);
 
   const r = useMemo(() => qualifyFull(input), [input]);
   const visible = filterHistory(history, filter);
@@ -70,18 +79,22 @@ export function FullView({ toggle }: { toggle: ReactNode }) {
   }
 
   function save() {
-    if (!leadName.trim()) return;
+    if (!leadName.trim()) {
+      notify("Informe o nome do lead para salvar.", "erro");
+      return;
+    }
     const rec: FullRecord = {
       id: crypto.randomUUID(), leadName: leadName.trim(), company: company.trim(), email: email.trim(), notes: notes.trim(), input,
       total: r.total, temperature: r.temperature, readiness: r.readiness, savedAt: new Date().toISOString(),
       pillars: { budget: r.pillars.budget.points, authority: r.pillars.authority.points, need: r.pillars.need.points, timeline: r.pillars.timeline.points },
     };
     setHistory((h) => [rec, ...h]);
+    notify(`${rec.leadName} salvo no histórico como ${rec.temperature}.`);
     fill({ leadName: "", company: "", email: "", notes: "", input: BLANK });
   }
 
   return (
-    <div className="page">
+    <div className="page" id="conteudo" tabIndex={-1}>
       <header className="hero topline">
         <div>
           <p className="eyebrow">Rotina de SDR · consultoria de importação · modo completo</p>
@@ -218,8 +231,9 @@ export function FullView({ toggle }: { toggle: ReactNode }) {
         <div className="card-head">
           <h2>Histórico de qualificações</h2>
           <div className="actions">
-            <button type="button" className="btn btn-small" onClick={() => downloadText("qualificacoes-bant.csv", historyToCsv(visible))} disabled={visible.length === 0}>Exportar CSV ({visible.length})</button>
-            <button type="button" className="btn btn-small" onClick={() => setHistory(DEMO_HISTORY)}>Recarregar exemplo</button>
+            <button type="button" className="btn btn-small" onClick={() => { downloadText("qualificacoes-bant.csv", historyToCsv(visible)); notify(`CSV com ${visible.length} qualificação(ões) baixado.`); }} disabled={visible.length === 0}>Exportar CSV ({visible.length})</button>
+            <BackupButtons app="qualificador-de-leads" what="histórico de qualificações" data={history} validate={(d) => (Array.isArray(d) ? parseHistory(JSON.stringify(d)) : null)} onRestore={setHistory} />
+            <button type="button" className="btn btn-small" onClick={() => { setHistory(DEMO_HISTORY); notify("Exemplo recarregado.", "info"); }}>Recarregar exemplo</button>
           </div>
         </div>
         <div className="filters">
@@ -238,9 +252,9 @@ export function FullView({ toggle }: { toggle: ReactNode }) {
             <option value="nenhum">Qualquer pilar</option>
             {PILLARS.map((p) => <option key={p} value={p}>Falta {PILLAR_LABEL[p].split(" · ")[0]}</option>)}
           </select>
-          <input className="search" placeholder="Buscar lead, empresa, nota…" value={filter.search} onChange={(e) => setFilter({ ...filter, search: e.target.value })} />
+          <input ref={searchRef} className="search" aria-label="Buscar no histórico" placeholder="Buscar lead, empresa, nota… (atalho /)" value={filter.search} onChange={(e) => setFilter({ ...filter, search: e.target.value })} />
         </div>
-        {visible.length === 0 ? <p className="empty">Nenhuma qualificação com esses filtros.</p> : (
+        {visible.length === 0 ? <div className="ui-empty"><span className="ui-empty-icon" aria-hidden="true">⌕</span><b>Nenhuma qualificação com esses filtros.</b><span>Limpe os filtros ou salve uma qualificação nova.</span>{history.length > 0 && <button type="button" className="btn btn-small" onClick={() => setFilter(EMPTY_FILTER)}>Limpar filtros</button>}</div> : (
           <table className="table" style={{ marginTop: 8 }}>
             <thead><tr><th>Lead</th><th>Canal</th><th>B · A · N · T</th><th>Total</th><th>Prontidão</th><th>Temperatura</th><th>Salvo em</th><th></th></tr></thead>
             <tbody>

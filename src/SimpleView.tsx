@@ -24,6 +24,8 @@ import {
 } from "./lib/savedList.ts";
 import { DEMO_FORM, DEMO_LIST } from "./demo.ts";
 import { ChoiceGroup } from "./components/ChoiceGroup.tsx";
+import { useToast } from "./ui/toast.tsx";
+import { useShortcuts } from "./ui/useShortcuts.ts";
 
 function loadList(): SavedQualification[] {
   return parseSaved(localStorage.getItem(STORAGE_KEY)) ?? DEMO_LIST;
@@ -56,8 +58,14 @@ export function SimpleView({ toggle }: { toggle: ReactNode }) {
 
   const set = <K extends keyof QualificationInput>(key: K, value: QualificationInput[K]) => setInput((i) => ({ ...i, [key]: value }));
 
+  const notify = useToast();
+  useShortcuts([{ key: "s", label: "Salvar", run: () => save() }]);
+
   function save() {
-    if (!leadName.trim()) return;
+    if (!leadName.trim()) {
+      notify("Informe o nome do lead para salvar.", "erro");
+      return;
+    }
     const item: SavedQualification = {
       id: crypto.randomUUID(),
       leadName: leadName.trim(),
@@ -70,6 +78,7 @@ export function SimpleView({ toggle }: { toggle: ReactNode }) {
       savedAt: new Date().toISOString(),
     };
     setList((l) => addQualification(l, item));
+    notify(`${item.leadName} salvo como ${item.temperature}.`);
     clearForm();
   }
 
@@ -91,7 +100,7 @@ export function SimpleView({ toggle }: { toggle: ReactNode }) {
   }
 
   return (
-    <div className="page">
+    <div className="page" id="conteudo" tabIndex={-1}>
       <header className="hero topline">
         <div>
           <p className="eyebrow">Rotina de SDR · consultoria de importação · modo simplificado</p>
@@ -199,7 +208,7 @@ export function SimpleView({ toggle }: { toggle: ReactNode }) {
           </div>
         </div>
         {visible.length === 0 ? (
-          <p className="empty">Nenhuma qualificação aqui ainda.</p>
+          <div className="ui-empty"><span className="ui-empty-icon" aria-hidden="true">＋</span><b>Nenhuma qualificação aqui ainda.</b><span>Responda as perguntas acima e clique em “Salvar na lista”.</span></div>
         ) : (
           <table className="table" style={{ marginTop: 10 }}>
             <thead><tr><th>Lead</th><th>Interesse</th><th>Pontos</th><th>Temperatura</th><th>Salvo em</th><th></th></tr></thead>
